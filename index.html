@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DesktopClock · 桌面悬浮小时钟</title>
+<style>
+  :root{
+    --bg:#ffffff; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0;
+    --card:#f6f8fa; --accent:#0969da; --accent-soft:#ddf4ff;
+    --ok:#1a7f37; --chip:#eaeef2;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",Helvetica,Arial,sans-serif;
+    line-height:1.65;font-size:15px}
+  .wrap{max-width:960px;margin:0 auto;padding:0 24px}
+  header{border-bottom:1px solid var(--line);background:var(--card)}
+  .hero{padding:48px 0 36px}
+  .hero h1{font-size:38px;margin:0 0 8px;letter-spacing:-.5px}
+  .hero h1 .dot{color:var(--accent)}
+  .hero p{font-size:17px;color:var(--muted);margin:0 0 20px}
+  .badges img{height:20px;margin-right:6px;vertical-align:middle}
+  nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(255,255,255,.95);backdrop-filter:blur(6px);z-index:10}
+  nav .wrap{display:flex;gap:22px;flex-wrap:wrap}
+  nav a{color:var(--muted);text-decoration:none;font-size:14px;padding:13px 0;border-bottom:2px solid transparent}
+  nav a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+  section{padding:38px 0;border-bottom:1px solid var(--line)}
+  h2{font-size:24px;margin:0 0 18px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+  h3{font-size:17px;margin:26px 0 10px}
+  .preview{background:linear-gradient(135deg,#0d1117,#21262d);border-radius:12px;padding:40px;display:flex;justify-content:center;align-items:center}
+  .clock{background:#1f2024;border-radius:12px;padding:14px 22px;box-shadow:0 8px 30px rgba(0,0,0,.4);min-width:230px}
+  .clock .t{font-family:"Segoe UI",sans-serif;font-size:40px;font-weight:700;color:#fff;line-height:1.1}
+  .clock .d{font-size:11px;color:#b8bcc4;margin-top:4px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px}
+  .card b{display:block;margin-bottom:6px;font-size:15px}
+  .card span{color:var(--muted);font-size:14px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+  th{background:var(--card)}
+  code{background:var(--chip);border-radius:5px;padding:2px 6px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px}
+  pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;overflow:auto}
+  .note{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:6px;padding:14px 18px;margin:16px 0}
+  .tree{font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.9;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
+  footer{padding:26px 0 50px;color:var(--muted);font-size:13px}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap hero">
+    <h1>DesktopClock <span class="dot">·</span> 桌面悬浮小时钟</h1>
+    <p>基于 AutoHotkey v1 的轻量级桌面时钟。置顶、可拖动、滚轮调字号，配置自动保存。</p>
+    <div class="badges">
+      <img src="https://img.shields.io/badge/AutoHotkey-v1.1-blue.svg" alt="AutoHotkey v1.1">
+      <img src="https://img.shields.io/badge/platform-Windows-lightgrey.svg" alt="Windows">
+      <img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT">
+    </div>
+  </div>
+</header>
+
+<nav><div class="wrap">
+  <a href="#features">功能特性</a>
+  <a href="#start">快速开始</a>
+  <a href="#usage">操作说明</a>
+  <a href="#config">配置项</a>
+  <a href="#integrate">集成说明</a>
+</div></nav>
+
+<div class="wrap">
+
+<section id="features">
+  <h2>功能特性</h2>
+  <div class="preview">
+    <div class="clock">
+      <div class="t">14:35:20</div>
+      <div class="d">2026年12月15日  星期二</div>
+    </div>
+  </div>
+  <div class="grid" style="margin-top:18px">
+    <div class="card"><b>实时时间</b><span>HH:MM，可选显示秒数，精确到秒。</span></div>
+    <div class="card"><b>日期与星期</b><span>中文日期格式，可随时开关。</span></div>
+    <div class="card"><b>悬浮置顶</b><span>无边框窗口，可置于所有窗口之上。</span></div>
+    <div class="card"><b>自由拖动</b><span>按住任意位置拖到桌面角落，自动记忆位置。</span></div>
+    <div class="card"><b>滚轮调字号</b><span>滚轮即时调整，范围 20–160。</span></div>
+    <div class="card"><b>右键菜单</b><span>字号、透明度、显示项、置顶、位置重置、退出。</span></div>
+    <div class="card"><b>配置持久化</b><span>改动写入 config.ini，下次启动自动恢复。</span></div>
+    <div class="card"><b>圆角外观</b><span>深色背景 + 圆角区域，视觉干净不抢眼。</span></div>
+  </div>
+</section>
+
+<section id="start">
+  <h2>快速开始</h2>
+  <h3>依赖</h3>
+  <p>Windows 系统 + <a href="https://www.autohotkey.com/">AutoHotkey v1.1</a>。本项目使用 v1 语法，不兼容 v2。</p>
+  <h3>运行</h3>
+  <ol>
+    <li>下载仓库，确保 <code>DesktopClock.ahk</code> 与 <code>time.ico</code> 同目录。</li>
+    <li>双击 <code>DesktopClock.ahk</code> 运行。</li>
+  </ol>
+  <div class="note">首次运行会在脚本同目录自动生成 <code>config.ini</code>，无需手动创建。</div>
+  <h3>开机自启（可选）</h3>
+  <pre>Win + R  →  输入 shell:startup  →  回车  →  把快捷方式拖进去</pre>
+</section>
+
+<section id="usage">
+  <h2>操作说明</h2>
+  <h3>鼠标操作</h3>
+  <table>
+    <tr><th>操作</th><th>效果</th></tr>
+    <tr><td>按住时钟拖动</td><td>移动窗口位置，松开后自动保存</td></tr>
+    <tr><td>滚轮向上 / 向下</td><td>字号增大 / 减小（每次 4，范围 20–160）</td></tr>
+    <tr><td>右键点击时钟</td><td>弹出配置菜单</td></tr>
+  </table>
+  <h3>右键菜单</h3>
+  <table>
+    <tr><th>菜单项</th><th>说明</th></tr>
+    <tr><td>字号加大 (+) / 字号减小 (-)</td><td>调整时间字号</td></tr>
+    <tr><td>透明度提高 / 透明度降低</td><td>调整窗口透明度（80–255）</td></tr>
+    <tr><td>显示秒数</td><td>切换是否显示秒</td></tr>
+    <tr><td>显示日期</td><td>切换是否显示日期与星期</td></tr>
+    <tr><td>窗口置顶</td><td>切换 AlwaysOnTop</td></tr>
+    <tr><td>重置到右上角</td><td>窗口回到屏幕右上角默认位置</td></tr>
+    <tr><td>退出</td><td>保存配置并退出</td></tr>
+  </table>
+</section>
+
+<section id="config">
+  <h2>配置项</h2>
+  <p>配置保存在同目录 <code>config.ini</code> 的 <code>[Settings]</code> 段，一般无需手动编辑。</p>
+  <table>
+    <tr><th>键</th><th>默认值</th><th>说明</th></tr>
+    <tr><td><code>FontSize</code></td><td>40</td><td>时间字号（20–160）</td></tr>
+    <tr><td><code>Opacity</code></td><td>210</td><td>窗口透明度（80–255）</td></tr>
+    <tr><td><code>ShowSeconds</code></td><td>1</td><td>是否显示秒（1/0）</td></tr>
+    <tr><td><code>ShowDate</code></td><td>1</td><td>是否显示日期（1/0）</td></tr>
+    <tr><td><code>TopMost</code></td><td>1</td><td>是否置顶（1/0）</td></tr>
+    <tr><td><code>PosX</code></td><td>屏幕宽 - 230</td><td>窗口横坐标</td></tr>
+    <tr><td><code>PosY</code></td><td>40</td><td>窗口纵坐标</td></tr>
+  </table>
+</section>
+
+<section id="integrate">
+  <h2>集成到 myhotkey</h2>
+  <p>本项目可整体并入已有的 <code>myhotkey.ahk</code> 常驻热键脚本，由主进程直接托管时钟窗口，不再单独运行。集成时建议：</p>
+  <ul>
+    <li>配置改存注册表 <code>HKCU\Software\WorkBuddy\MyHotkey\DesktopClock</code>，避免额外 ini 文件；</li>
+    <li>退出改为「隐藏时钟」，避免 <code>ExitApp</code> 结束整个热键脚本。</li>
+  </ul>
+  <h3>文件结构</h3>
+  <div class="tree">.
+├── DesktopClock.ahk   # 主脚本（AutoHotkey v1）
+├── time.ico           # 托盘/快捷方式图标
+├── config.ini         # 运行时自动生成（可 .gitignore）
+├── index.html         # 本功能说明页
+├── LICENSE            # MIT 许可证
+└── README.md          # 仓库说明</div>
+</section>
+
+<footer>
+  MIT License © flooding · 基于 AutoHotkey v1
+</footer>
+
+</div>
+</body>
+</html>
