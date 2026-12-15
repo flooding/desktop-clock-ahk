@@ -1,0 +1,5 @@
+config.ini
+*.lnk
+Thumbs.db
+Desktop.ini
+.DS_Store
